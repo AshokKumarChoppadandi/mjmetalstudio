@@ -12,8 +12,10 @@ A static website (plain HTML, CSS and JavaScript). No server, no build step.
 5. Home / Business view: the header switch (or the `M` key) shows only the pages that suit each audience. Home skips page 8; Business skips pages 6 and 7. The quote button wording changes with the view. Edit the `modes` list in `js/content.js` to change this.
 6. Client link: the "Client link" button builds a link such as `https://yoursite/?client=Acme+Hotel&mode=business`. That client sees a "Prepared for Acme Hotel" welcome, and the name is added to their WhatsApp and email messages. Create links from the deployed site, not from a local file.
 
+7. More hotspots: page 4 (comparison table rows open a larger table), page 5 (collections), page 7 (room photos open larger; room labels), page 8 (audience list), page 9 (craftsmanship steps open a step-by-step panel). Panels use the brochure's own wording.
+
 ## Add or move hotspots
-In `js/content.js`, each page can have a `hotspots` list. A `box` is `[left, top, right, bottom]` measured on a 924 x 1308 page. Actions: `whatsapp`, `email`, `url`, `size`, `finish`. Press H on the site to hide or show the outlines.
+In `js/content.js`, each page can have a `hotspots` list. A `box` is `[left, top, right, bottom]` measured on a 924 x 1308 page. Actions: `whatsapp`, `email`, `url`, `size`, `finish`, `enquire`, `compare`, `step`, `photo`. Press H on the site to hide or show the outlines.
 
 ## Edit your details
 Open `js/content.js` to change the WhatsApp number, email, quote message or page titles.

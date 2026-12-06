@@ -82,6 +82,10 @@
     else if(a.t==='url')window.open(resolve(a.href),'_blank','noopener');
     else if(a.t==='size')openSize(a.k);
     else if(a.t==='finish')openFinish(50);
+    else if(a.t==='enquire')openEnquire(a);
+    else if(a.t==='compare')openCompare(a.k);
+    else if(a.t==='step')openStep(a.k);
+    else if(a.t==='photo')openPhoto(a);
   }
 
   /* ---------- modal ---------- */
@@ -117,6 +121,43 @@
     r.oninput=function(){set(r.value)};
     $('sg').onclick=function(){set(100)};$('sm').onclick=function(){set(0)};
     set(start);r.focus();
+  }
+
+  function pageNote(){return ' I was viewing page '+(cur+1)+' of your brochure.'}
+  function waBtn(label,msg,pri){return '<a class="btn'+(pri===false?'':' pri')+'" target="_blank" rel="noopener" href="'+waLink(msg)+'">'+esc(label)+'</a>'}
+  function openEnquire(a){
+    var msg="Hi M J Metal Studio, I'm interested in "+a.what+"."+pageNote();
+    openModal('<h2 id="mtitle">'+esc(a.title)+'</h2>'+(a.sub?'<p>'+esc(a.sub)+'</p>':'')+'<div class="acts">'+
+      waBtn('Ask on WhatsApp',msg)+
+      '<a class="btn" href="'+mailLink('Enquiry: '+a.title,msg)+'">Send an email</a>'+
+      (a.url?'<a class="btn" target="_blank" rel="noopener" href="'+esc(resolve(a.url))+'">'+esc(a.urlLabel||'Learn more')+'</a>':'')+'</div>');
+  }
+  function openPhoto(a){
+    var msg="Hi M J Metal Studio, I'm interested in "+a.what+"."+pageNote();
+    openModal('<img class="zoom" src="'+esc(a.src)+'" alt="'+esc(a.title)+'"><h2 id="mtitle">'+esc(a.title)+'</h2><div class="acts">'+
+      waBtn('Ask about a print for my space',msg)+'</div>');
+  }
+  function openCompare(k){
+    var C=S.compare;
+    var head='<tr><th></th>'+C.cols.map(function(c,i){return '<th'+(i===3?' class="cx"':'')+'>'+esc(c)+'</th>'}).join('')+'</tr>';
+    var rows=C.rows.map(function(r,i){
+      return '<tr'+(i===k?' class="sel"':'')+'><th scope="row"><button class="rowbtn" data-k="'+i+'">'+esc(r[0])+'</button></th>'+
+        r.slice(1).map(function(c,j){return '<td'+(j===3?' class="cx"':'')+'>'+esc(c)+'</td>'}).join('')+'</tr>';
+    }).join('');
+    var msg="Hi M J Metal Studio, I'd like to know more about ChromaLuxe metal prints."+pageNote();
+    openModal('<div class="wide2"><h2 id="mtitle">How ChromaLuxe compares</h2><div class="tbl"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'+
+      '<p class="q">'+esc(C.quote)+'</p><div class="acts">'+waBtn('Ask on WhatsApp',msg)+'</div></div>');
+    Array.prototype.forEach.call(mbody.querySelectorAll('.rowbtn'),function(b){b.onclick=function(){openCompare(+b.getAttribute('data-k'))}});
+  }
+  function openStep(k){
+    var st=S.steps,n=st.length,msg="Hi M J Metal Studio, I'd like to know more about how my print is made."+pageNote();
+    var dots=st.map(function(_,i){return '<span class="dot'+(i===k?' on':'')+'"></span>'}).join('');
+    openModal('<div class="wide"><p class="stepno">Step '+(k+1)+' of '+n+'</p><h2 id="mtitle">'+esc(st[k][0])+'</h2><p>'+esc(st[k][1])+'</p>'+
+      '<div class="dots">'+dots+'</div><div class="acts">'+
+      (k>0?'<button class="btn" id="sp">Previous step</button>':'')+(k<n-1?'<button class="btn pri" id="sn">Next step</button>':'')+
+      waBtn('Ask on WhatsApp',msg,false)+'</div></div>');
+    if($('sp'))$('sp').onclick=function(){openStep(k-1)};
+    if($('sn'))$('sn').onclick=function(){openStep(k+1)};
   }
 
   /* ---------- client greeting + link builder ---------- */

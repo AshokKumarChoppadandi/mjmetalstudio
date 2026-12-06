@@ -97,3 +97,23 @@ header .ibtn+.ibtn{margin-left:0}
 .card .note{color:var(--muted);font-size:13px;margin:14px 0 0}
 .card .wide{width:min(86vw,520px)}
 @media (max-width:820px){.prep,#clientbtn,#fs{display:none}.seg{margin-left:auto}.seg button{padding:6px 10px}}
+
+/* ---- info panels ---- */
+.card{max-width:min(94vw,1000px)}
+.zoom{display:block;max-width:100%;max-height:66vh;margin:0 auto 16px;border-radius:4px}
+.wide2{width:min(86vw,700px)}
+.tbl{overflow-x:auto;margin:6px 0 16px}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px}
+.tbl th,.tbl td{padding:10px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl thead th{color:var(--muted);font-weight:600}
+.tbl .cx{background:rgba(212,175,55,.14);color:var(--text)}
+.tbl thead .cx{color:var(--gold)}
+.tbl tr.sel th,.tbl tr.sel td{background:rgba(212,175,55,.08)}
+.tbl tr.sel .cx{background:rgba(212,175,55,.32);font-weight:600}
+.rowbtn{background:none;border:0;padding:0;font-weight:600;text-align:left;color:var(--text);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tbl tr.sel .rowbtn,.rowbtn:hover{color:var(--gold);text-decoration-color:var(--gold)}
+.q{font-family:"Playfair Display",Georgia,serif;font-style:italic;color:var(--muted)}
+.stepno{color:var(--muted);font-size:13px;margin:0 0 4px}
+.dots{display:flex;gap:6px;margin:0 0 18px}
+.dot{width:26px;height:3px;background:var(--line);border-radius:2px}
+.dot.on{background:var(--gold)}
