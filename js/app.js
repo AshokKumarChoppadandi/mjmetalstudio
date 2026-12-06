@@ -1,31 +1,62 @@
 (function(){
   var S=window.SITE,P=S.pages,N=P.length,cur=0,RW=S.ref[0],RH=S.ref[1],ASPECT=1654/2339;
+  var Q=new URLSearchParams(location.search);
+  var client=(Q.get('client')||'').trim().slice(0,60);
+  var mode=S.modes[Q.get('mode')]?Q.get('mode'):'all';
+  var vis=[],tt;
   var $=function(i){return document.getElementById(i)};
   var img=$('page'),frame=$('frame'),hs=$('hs'),stage=$('stage'),rail=$('rail'),
-      qmenu=$('qmenu'),qbtn=$('qbtn'),modal=$('modal'),mbody=$('mbody');
+      qmenu=$('qmenu'),qbtn=$('qbtn'),modal=$('modal'),mbody=$('mbody'),seg=$('seg');
   var pad=function(n){return (n<10?'0':'')+n};
   var src=function(i,d){return 'images/'+d+'/p'+pad(i+1)+'.webp'};
   var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
 
-  /* ---------- links ---------- */
-  function waLink(text){return 'https://wa.me/'+S.whatsapp+'?text='+encodeURIComponent(text)}
-  function mailLink(subject,text){return 'mailto:'+S.email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(text)}
-  function pageMsg(){return S.quoteMessage.replace('{n}',cur+1).replace('{title}',P[cur].title)}
+  /* ---------- links (a client reference is added to every message) ---------- */
+  function withRef(t){return client?t+'\n\nReference: '+client:t}
+  function waLink(t){return 'https://wa.me/'+S.whatsapp+'?text='+encodeURIComponent(withRef(t))}
+  function mailLink(sub,t){return 'mailto:'+S.email+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(withRef(t))}
+  function pageMsg(){return (S.modes[mode].quote||S.quoteMessage).replace('{n}',cur+1).replace('{title}',P[cur].title)}
   function resolve(h){return h.replace('{instagram}',S.instagram).replace('{website}',S.website).replace('{customOrder}',S.customOrder)}
 
-  /* ---------- thumbnails ---------- */
-  P.forEach(function(p,i){
-    var b=document.createElement('button');
-    b.innerHTML='<img loading="lazy" src="'+src(i,'thumbs')+'" alt="Page '+(i+1)+': '+esc(p.title)+'"><span>'+(i+1)+'</span>';
-    b.onclick=function(){go(i)};
-    rail.appendChild(b);
-  });
+  /* ---------- modes ---------- */
+  function computeVis(){
+    var hide=S.modes[mode].hide||[];vis=[];
+    for(var i=0;i<N;i++)if(hide.indexOf(i+1)<0)vis.push(i);
+  }
+  function buildRail(){
+    rail.innerHTML='';
+    vis.forEach(function(i){
+      var b=document.createElement('button');b.setAttribute('data-i',i);
+      b.innerHTML='<img loading="lazy" src="'+src(i,'thumbs')+'" alt="Page '+(i+1)+': '+esc(P[i].title)+'"><span>'+(i+1)+'</span>';
+      b.onclick=function(){go(i)};
+      rail.appendChild(b);
+    });
+  }
+  function buildSeg(){
+    Object.keys(S.modes).forEach(function(k){
+      var b=document.createElement('button');b.textContent=S.modes[k].label;b.setAttribute('data-m',k);
+      b.onclick=function(){setMode(k)};seg.appendChild(b);
+    });
+  }
+  function updateModeUI(){
+    Array.prototype.forEach.call(seg.children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===mode)});
+    qbtn.textContent=S.modes[mode].cta;
+  }
+  function setMode(m,quiet){
+    mode=m;computeVis();buildRail();updateModeUI();
+    var t=cur;
+    if(vis.indexOf(t)<0){t=vis.filter(function(i){return i>cur})[0];if(t===undefined)t=vis[vis.length-1]}
+    go(t);
+    if(!quiet)toast(S.modes[m].label+' view: '+vis.length+' pages');
+  }
+  function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1700)}
+  function cycleMode(){var k=Object.keys(S.modes);setMode(k[(k.indexOf(mode)+1)%k.length])}
+
   function preload(i){if(i>=0&&i<N){var im=new Image();im.src=src(i,'pages')}}
 
-  /* ---------- fit the page (and hotspot layer) to the screen ---------- */
+  /* ---------- fit page + hotspot layer ---------- */
   function fit(){
-    var w=stage.clientWidth-28,h=stage.clientHeight-28;
-    var fw=Math.min(w,h*ASPECT);
+    var w=stage.clientWidth-28,h=stage.clientHeight-28,fw=Math.min(w,h*ASPECT);
     frame.style.width=Math.max(fw,0)+'px';frame.style.height=Math.max(fw/ASPECT,0)+'px';
   }
   window.addEventListener('resize',fit);
@@ -43,7 +74,7 @@
       hs.appendChild(b);
     });
     $('hsbtn').style.display=list.length?'':'none';
-    $('hint').textContent=list.length?'Click the gold outlined areas to open them. Press H to hide the outlines.':'Use the arrow keys to turn pages. Press F for full screen.';
+    $('hint').textContent=list.length?'Click the gold outlined areas to open them. Press H to hide the outlines.':'Use the arrow keys to turn pages. Press F for full screen, M to switch Home / Business.';
   }
   function act(a){
     if(a.t==='whatsapp')window.open(waLink(a.text),'_blank','noopener');
@@ -82,38 +113,74 @@
       '<button class="btn" id="sg">Show Gloss</button><button class="btn" id="sm">Show Matte</button>'+
       '<a class="btn pri" target="_blank" rel="noopener" href="'+waLink(msg)+'">Ask on WhatsApp</a></div></div></div>');
     var r=$('rng');
-    function set(v){
-      v=+v;r.value=v;
-      $('gimg').style.clipPath='inset(0 '+(100-v)+'% 0 0)';
-      $('ln').style.left='calc('+v+'% - 1px)';$('kb').style.left=v+'%';
-    }
+    function set(v){v=+v;r.value=v;$('gimg').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('ln').style.left='calc('+v+'% - 1px)';$('kb').style.left=v+'%'}
     r.oninput=function(){set(r.value)};
     $('sg').onclick=function(){set(100)};$('sm').onclick=function(){set(0)};
     set(start);r.focus();
   }
 
+  /* ---------- client greeting + link builder ---------- */
+  function openWelcome(){
+    openModal('<div class="wide"><h2 id="mtitle">Prepared for '+esc(client)+'</h2>'+
+      '<p>Welcome to the M J Metal Studio brochure. Use the arrow keys or the buttons to turn the pages.</p>'+
+      '<div class="acts"><button class="btn pri" id="wgo">View the brochure</button></div></div>');
+    $('wgo').onclick=closeModal;$('wgo').focus();
+  }
+  function openClientLink(){
+    var radios=Object.keys(S.modes).map(function(k){
+      return '<label><input type="radio" name="lm" value="'+k+'"'+(k===mode?' checked':'')+'>'+esc(S.modes[k].label)+'</label>';
+    }).join('');
+    var note=location.protocol==='file:'?'You opened the site from your computer, so this link only works on this computer. Open your deployed site (GitHub Pages or S3) to create a link you can send.':'The client name appears as a greeting and is added to their WhatsApp and email messages.';
+    openModal('<div class="wide"><h2 id="mtitle">Create a client link</h2>'+
+      '<label class="fld">Client name<input id="cn" type="text" maxlength="60" placeholder="e.g. Acme Hotel" value="'+esc(client)+'"></label>'+
+      '<div class="fld">Pages to show<div class="radios">'+radios+'</div></div>'+
+      '<label class="fld">Link<input id="cu" type="text" readonly></label>'+
+      '<div class="acts"><button class="btn pri" id="cc">Copy link</button></div><p class="note">'+esc(note)+'</p></div>');
+    function gen(){
+      var q=new URLSearchParams(),n=$('cn').value.trim(),m=mbody.querySelector('input[name=lm]:checked').value;
+      if(n)q.set('client',n);if(m!=='all')q.set('mode',m);
+      var qs=q.toString();$('cu').value=location.href.split('#')[0].split('?')[0]+(qs?'?'+qs:'');
+    }
+    $('cn').oninput=gen;
+    Array.prototype.forEach.call(mbody.querySelectorAll('input[name=lm]'),function(r){r.onchange=gen});
+    $('cc').onclick=function(){
+      var u=$('cu'),b=$('cc');u.select();
+      function ok(){b.textContent='Copied'}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u.value).then(ok,function(){document.execCommand('copy');ok()});
+      else{document.execCommand('copy');ok()}
+    };
+    gen();$('cn').focus();
+  }
+
   /* ---------- quote button ---------- */
   function quoteLinks(){
     $('qwa').href=waLink(pageMsg());
-    $('qem').href=mailLink('Quote request',pageMsg());
+    $('qem').href=mailLink(S.modes[mode].subject,pageMsg());
   }
 
   /* ---------- navigation ---------- */
+  function syncUrl(){
+    var q=new URLSearchParams();if(client)q.set('client',client);if(mode!=='all')q.set('mode',mode);
+    var qs=q.toString();
+    try{history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#p'+(cur+1))}catch(e){}
+  }
   function go(i,noHash){
-    if(i<0||i>=N)return;
+    var pos=vis.indexOf(i);if(pos<0)return;
     cur=i;
     img.src=src(i,'pages');
     img.alt='Brochure page '+(i+1)+': '+P[i].title;
-    $('count').innerHTML='Page <b>'+(i+1)+'</b> of '+N+' &middot; '+esc(P[i].title);
-    $('bar').style.width=((i+1)/N*100)+'%';
-    $('prev').disabled=i===0;$('next').disabled=i===N-1;
-    Array.prototype.forEach.call(rail.children,function(b,k){
-      if(k===i){b.setAttribute('aria-current','true');b.scrollIntoView({block:'nearest'})}else b.removeAttribute('aria-current');
+    $('count').innerHTML=mode==='all'?'Page <b>'+(i+1)+'</b> of '+N+' &middot; '+esc(P[i].title)
+      :'Page <b>'+(i+1)+'</b> &middot; '+esc(P[i].title)+' &middot; '+(pos+1)+' of '+vis.length;
+    $('bar').style.width=((pos+1)/vis.length*100)+'%';
+    $('prev').disabled=pos===0;$('next').disabled=pos===vis.length-1;
+    Array.prototype.forEach.call(rail.children,function(b){
+      if(+b.getAttribute('data-i')===i){b.setAttribute('aria-current','true');b.scrollIntoView({block:'nearest'})}else b.removeAttribute('aria-current');
     });
-    renderHotspots();quoteLinks();preload(i+1);preload(i-1);
-    if(!noHash)history.replaceState(null,'','#p'+(i+1));
+    renderHotspots();quoteLinks();preload(vis[pos+1]);preload(vis[pos-1]);
+    if(!noHash)syncUrl();
   }
-  function fromHash(){var m=/^#p(\d+)$/.exec(location.hash);return m?Math.min(Math.max(+m[1]-1,0),N-1):0}
+  function step(d){var p=vis.indexOf(cur)+d;if(p>=0&&p<vis.length)go(vis[p])}
+  function fromHash(){var m=/^#p(\d+)$/.exec(location.hash);return m?Math.min(Math.max(+m[1]-1,0),N-1):null}
   function fs(){
     if(document.fullscreenElement)document.exitFullscreen();
     else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
@@ -121,10 +188,11 @@
   function closeQ(){qmenu.classList.remove('open');qbtn.setAttribute('aria-expanded','false')}
   function toggleHs(){var on=document.body.classList.toggle('nohs');$('hsbtn').setAttribute('aria-pressed',!on)}
 
-  $('prev').onclick=function(){go(cur-1)};
-  $('next').onclick=function(){go(cur+1)};
-  $('fs').onclick=function(){fs();setTimeout(fit,150)};
+  $('prev').onclick=function(){step(-1)};
+  $('next').onclick=function(){step(1)};
+  $('fs').onclick=fs;
   $('hsbtn').onclick=toggleHs;
+  $('clientbtn').onclick=openClientLink;
   qbtn.onclick=function(e){e.stopPropagation();var o=qmenu.classList.toggle('open');qbtn.setAttribute('aria-expanded',o)};
   document.addEventListener('click',closeQ);
   document.addEventListener('fullscreenchange',function(){setTimeout(fit,100)});
@@ -133,12 +201,13 @@
     if(e.metaKey||e.ctrlKey||e.altKey)return;
     var k=e.key;
     if(!modal.hidden){if(k==='Escape')closeModal();return}
-    if(k==='ArrowRight'||k==='PageDown'||(k===' '&&document.activeElement.tagName!=='BUTTON')){e.preventDefault();go(cur+1)}
-    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
-    else if(k==='Home')go(0);
-    else if(k==='End')go(N-1);
+    if(k==='ArrowRight'||k==='PageDown'||(k===' '&&document.activeElement.tagName!=='BUTTON')){e.preventDefault();step(1)}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();step(-1)}
+    else if(k==='Home')go(vis[0]);
+    else if(k==='End')go(vis[vis.length-1]);
     else if(k==='f'||k==='F')fs();
     else if(k==='h'||k==='H')toggleHs();
+    else if(k==='m'||k==='M')cycleMode();
     else if(k==='Escape')closeQ();
   });
 
@@ -147,10 +216,25 @@
   stage.addEventListener('touchend',function(e){
     if(x0===null)return;
     var dx=e.changedTouches[0].clientX-x0;x0=null;
-    if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));
+    if(Math.abs(dx)>50)step(dx<0?1:-1);
   });
 
-  window.addEventListener('hashchange',function(){go(fromHash(),true)});
-  fit();go(fromHash(),true);
+  window.addEventListener('hashchange',function(){
+    var i=fromHash();if(i===null)return;
+    if(vis.indexOf(i)<0){mode='all';computeVis();buildRail();updateModeUI()}
+    go(i,true);
+  });
+
+  /* ---------- start ---------- */
+  var h=fromHash();
+  computeVis();
+  if(h!==null&&vis.indexOf(h)<0){mode='all';computeVis()}
+  buildSeg();buildRail();updateModeUI();
+  if(client){
+    document.title='Prepared for '+client+' | M J Metal Studio';
+    $('prep').textContent='Prepared for '+client;$('prep').hidden=false;
+  }
+  fit();go(h!==null?h:vis[0],true);
   window.addEventListener('load',fit);
+  if(client)openWelcome();
 })();

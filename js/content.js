@@ -6,6 +6,18 @@ window.SITE = {
   website: "https://www.mjmetalstudio.com",
   instagram: "https://www.instagram.com/mjmetalstudio/",
   customOrder: "https://mjmetalstudio.com/pages/custom-order",
+
+  /* Home / Business modes. "hide" lists brochure page numbers to skip in that mode. */
+  modes: {
+    all:      { label: "All pages", hide: [],     cta: "Get a quote",
+                subject: "Quote request" },
+    home:     { label: "Home",      hide: [8],    cta: "Get a quote",
+                subject: "Quote request",
+                quote: "Hi M J Metal Studio, I'm interested in a personalised metal print for my home. I was viewing page {n} ({title}) of your brochure." },
+    business: { label: "Business",  hide: [6, 7], cta: "Request a consultation",
+                subject: "Trade consultation",
+                quote: "Hi M J Metal Studio, I'd like to discuss a business project and request a trade consultation. I was viewing page {n} ({title}) of your brochure." }
+  },
   quoteMessage: "Hi M J Metal Studio, I'm interested in a quote. I was viewing page {n} ({title}) of your brochure.",
 
   /* Size panel (page 10). Text comes from the brochure. */
@@ -36,8 +48,8 @@ window.SITE = {
         act: { t: "url", href: "{customOrder}" } },
       { box: [70, 1166, 276, 1202], label: "Start your custom order",
         act: { t: "url", href: "{customOrder}" } },
-      { box: [74, 1026, 392, 1050], label: "Claim your free image quality assessment",
-        act: { t: "url", href: "{customOrder}" } }
+      { box: [74, 1026, 392, 1050], label: "Claim your free image quality assessment on WhatsApp",
+        act: { t: "whatsapp", text: "Hi M J Metal Studio, I'd like to claim the complimentary image quality assessment." } }
     ]},
     { title: "Luxury Home Decor" },
     { title: "Corporate & Business", hotspots: [

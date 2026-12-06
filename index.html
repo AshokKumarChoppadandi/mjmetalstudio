@@ -12,7 +12,10 @@
 <header>
   <img src="images/logo.png" alt="M J Metal Studio logo">
   <span class="brand">M J METAL STUDIO</span><span class="sub">Museum-grade metal prints</span>
+  <div class="seg" id="seg" role="group" aria-label="Show pages for"></div>
+  <span class="prep" id="prep" hidden></span>
   <span class="spacer"></span>
+  <button class="ibtn" id="clientbtn" title="Create a link for a client">Client link</button>
   <button class="ibtn" id="fs" title="Full screen (F)">Full screen</button>
 </header>
 <main>
@@ -30,6 +33,7 @@
   <button class="ibtn" id="hsbtn" title="Show or hide clickable areas (H)" aria-pressed="true">Clickable areas</button>
 </footer>
 <div id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mtitle"><button class="x" id="mx" aria-label="Close">&times;</button><div id="mbody"></div></div></div>
+<div id="toast" role="status"></div>
 <div id="quote">
   <div id="qmenu" role="menu">
     <a id="qwa" target="_blank" rel="noopener" role="menuitem">Chat on WhatsApp</a>
