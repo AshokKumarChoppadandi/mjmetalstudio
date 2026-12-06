@@ -19,15 +19,17 @@
   <nav id="rail" aria-label="Pages"></nav>
   <section id="stage" aria-label="Brochure page">
     <button class="nav" id="prev" aria-label="Previous page">&#8249;</button>
-    <img id="page" alt="">
+    <div id="frame"><img id="page" alt=""><div id="hs"></div></div>
     <button class="nav" id="next" aria-label="Next page">&#8250;</button>
   </section>
 </main>
 <footer>
   <div id="bar"></div>
   <div id="count" aria-live="polite"></div>
-  <span class="hint">Use the arrow keys to turn pages. Press F for full screen.</span>
+  <span class="hint" id="hint"></span>
+  <button class="ibtn" id="hsbtn" title="Show or hide clickable areas (H)" aria-pressed="true">Clickable areas</button>
 </footer>
+<div id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mtitle"><button class="x" id="mx" aria-label="Close">&times;</button><div id="mbody"></div></div></div>
 <div id="quote">
   <div id="qmenu" role="menu">
     <a id="qwa" target="_blank" rel="noopener" role="menuitem">Chat on WhatsApp</a>

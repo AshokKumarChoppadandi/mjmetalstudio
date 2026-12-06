@@ -6,6 +6,12 @@ A static website (plain HTML, CSS and JavaScript). No server, no build step.
 1. Full-screen brochure presenter: arrow keys, buttons, thumbnails, swipe, `F` for full screen, progress bar.
 2. "Get a quote" button: opens WhatsApp or email, pre-filled with the page being viewed.
 
+3. Clickable hotspots (gold outlined areas): QR codes and contact lines open WhatsApp, Instagram, email or the website; each size on page 10 opens a size panel.
+4. Gloss vs Matte finish explorer: a drag slider, opened from the finish photo on page 10 or from a size panel.
+
+## Add or move hotspots
+In `js/content.js`, each page can have a `hotspots` list. A `box` is `[left, top, right, bottom]` measured on a 924 x 1308 page. Actions: `whatsapp`, `email`, `url`, `size`, `finish`. Press H on the site to hide or show the outlines.
+
 ## Edit your details
 Open `js/content.js` to change the WhatsApp number, email, quote message or page titles.
 
